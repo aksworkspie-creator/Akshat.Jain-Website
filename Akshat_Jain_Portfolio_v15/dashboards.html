@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akshat Jain | Reconciliation Analytics, live demo</title>
+<meta name="description" content="Interactive rebuild of Akshat Jain's Power BI reconciliation suite: GR/IR, interim, account maintenance, duties, freight, payment blocks, logistics, employees, trade and advances. Fictional sample data.">
+<meta name="theme-color" content="#050507">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Ctext x='50%25' y='64%25' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff3d2e'%3EAJ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html#work">← Portfolio</a>
+  <div class="ttl"><b>Reconciliation Analytics</b><span>Live rebuild of my Power BI suite · fictional sample data</span></div>
+  <div class="acts">
+    <button type="button" id="howBtn" class="ghost" aria-expanded="false" aria-controls="how">How it's built</button>
+    <button type="button" id="csvBtn" class="ghost">Download sample data</button>
+    <button type="button" id="resetAll">Reset filters</button>
+  </div>
+</header>
+<aside id="how" class="how" hidden>
+  <div class="how-in">
+    <h2>How the suite is built</h2>
+    <div class="how-grid">
+      <div><h3>Model</h3><p>One fact table of reconciling items (posting date, cleared date, region, business, counterparty, reconciler, reason, amount) joined to date, region, business and ageing-bucket dimensions. Star schema, single direction filters.</p></div>
+      <div><h3>As-of logic</h3><p>Pick a month and every page answers for that month end: an item is open if it was posted on or before the date and not yet cleared. New, cleared, previous month and MoM % are measures on the same rule, so totals always reconcile.</p></div>
+      <div><h3>Same four questions</h3><p>Every page shows total exposure, what cleared, what is still open and where it is ageing, so a reviewer can move between areas without relearning the layout.</p></div>
+      <div><h3>Inputs</h3><p>Standardised Reason, Root Cause and Action Plan comments make the "by reason" visuals possible: free text became countable categories.</p></div>
+    </div>
+    <pre class="dax">Open Value =
+VAR d = [As Of Date]
+RETURN CALCULATE ( SUM ( Fact[Amount USD] ), REMOVEFILTERS ( Dim_Date ),
+    Fact[Posting Date] &lt;= d,
+    OR ( ISBLANK ( Fact[Cleared Date] ), Fact[Cleared Date] &gt; d ) )
+
+MoM Change % = DIVIDE ( [Open Items] - [Prev Month Open Items], [Prev Month Open Items] )</pre>
+    <p class="fine">Every supplier, employee, business, document and amount on this page is invented. The layouts mirror reports I built at work; none of the employer's data, names or branding is used.</p>
+  </div>
+</aside>
+<main class="stage" id="stage">
+  <div class="canvas" id="canvas" aria-live="polite"></div>
+</main>
+<p class="rot">Tip: turn your phone sideways for a larger view.</p>
+<nav class="pages" id="pages" aria-label="Report pages"></nav>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="assets/data.js"></script>
+<script src="dash.js"></script>
+</body>
+</html>
